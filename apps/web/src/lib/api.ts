@@ -75,12 +75,24 @@ export interface AnalysisListItem {
 }
 
 export interface DatasetPreview {
+  id?: string;
   name: string;
+  filename?: string;
+  format?: string;
   source?: string;
-  size_bytes?: number;
+  size_bytes?: number | null;
   columns: Array<{ name: string; dtype: string }>;
   rows: Array<Record<string, unknown>>;
   preview_row_count: number;
+}
+
+export interface DatasetFile {
+  id: string;
+  name: string;
+  filename: string;
+  format: string;
+  source: string;
+  size_bytes?: number | null;
 }
 
 export interface AnalysisExecutionResponse {
@@ -158,7 +170,11 @@ export async function apiRequest<T>(
     return undefined as T;
   }
 
-  return response.json() as Promise<T>;
+  if (response.headers.get("content-type")?.includes("application/json")) {
+    return response.json() as Promise<T>;
+  }
+
+  return response.blob() as Promise<T>;
 }
 
 export const api = {
@@ -242,6 +258,26 @@ export const api = {
     return apiRequest<DatasetPreview>("/datasets/preview", {
       method: "POST",
       body: JSON.stringify({ source }),
+    });
+  },
+
+  listDatasets() {
+    return apiRequest<DatasetFile[]>("/datasets");
+  },
+
+  getDataset(id: string) {
+    return apiRequest<DatasetFile>(`/datasets/${encodeURIComponent(id)}`);
+  },
+
+  downloadDataset(id: string) {
+    return apiRequest<Blob>(`/datasets/${encodeURIComponent(id)}/download`, {
+      headers: { Accept: "application/octet-stream" },
+    });
+  },
+
+  deleteDataset(id: string) {
+    return apiRequest<void>(`/datasets/${encodeURIComponent(id)}`, {
+      method: "DELETE",
     });
   },
 

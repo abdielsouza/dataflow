@@ -1,13 +1,17 @@
 """Endpoints de execução de análises via API HTTP."""
 
-from dataflow_domain import User
-from fastapi import Depends
+from dataflow_domain import FileRepository, User
+from fastapi import Depends, HTTPException
 
-from ..dependencies import get_current_user, get_execution_service
+from ..dependencies import (
+    get_current_user,
+    get_execution_service,
+    get_file_repository,
+)
 from ..schemas import ExecutionRequest, ExecutionResponse
 from ..services import ExecutionService
 from .base import AbstractRouter
-from .datasets import _owned_source
+from .datasets import _owned_source, _supabase_file_id
 
 
 class ExecutionRouter(AbstractRouter):
@@ -25,9 +29,15 @@ class ExecutionRouter(AbstractRouter):
         request: ExecutionRequest,
         service: ExecutionService = Depends(get_execution_service),
         user: User = Depends(get_current_user),
+        file_repository: FileRepository = Depends(get_file_repository),
     ) -> ExecutionResponse:
         """Validate dataset ownership, then execute the requested analysis."""
-        _owned_source(request.analysis.dataset.source, str(user.id))
+        file_id = _supabase_file_id(request.analysis.dataset.source)
+        if file_id is not None:
+            if file_repository.get_file_by_id(user, file_id) is None:
+                raise HTTPException(status_code=404, detail="Dataset file not found.")
+        else:
+            _owned_source(request.analysis.dataset.source, str(user.id))
         analysis = request.to_domain()
         execution = service.execute(analysis)
 

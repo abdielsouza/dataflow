@@ -76,9 +76,10 @@ export default defineConfig([
 
 ## Dataset import in the workflow editor
 
-The editor accepts CSV and Parquet uploads up to 20 MB. The API stores uploads under
-`DATAFLOW_DATA_DIR/<user-id>/` (default: `.dataflow/datasets/` relative to the API working
- directory), then returns a bounded preview. Set `DATAFLOW_DATA_DIR` to a persistent volume
-path when running outside local development. Uploaded file contents are not stored in the
-analysis JSON; the saved definition references the server-side file path, so the configured
-storage directory must persist between API restarts.
+The editor accepts CSV, Excel (`.xlsx`), and Parquet uploads up to 100 MiB by default.
+Configure `DATAFLOW_MAX_DATASET_BYTES` on the API to change the maximum upload size in bytes.
+Uploads are stored in a private Supabase Storage bucket, scoped to the authenticated user;
+the API returns a bounded preview and a stable dataset reference. Configure
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`), and
+`SUPABASE_STORAGE_BUCKET` on the backend. Create the bucket as private and set its
+maximum file size to at least `DATAFLOW_MAX_DATASET_BYTES` in Supabase.

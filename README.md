@@ -25,6 +25,7 @@ O projeto está estruturado em múltiplos pacotes Python, o que facilita a separ
 - Plotly para renderização de gráficos
 - JWT para autenticação
 - Turso Serverless para armazenamento persistente
+- Supabase Storage para arquivos de datasets
 - uv como gerenciador de workspace e dependências
 
 ## Estrutura do Projeto
@@ -89,10 +90,13 @@ Crie um arquivo `.env` com as variáveis de ambiente necessárias para o backend
 JWT_SECRET_KEY=uma-chave-secreta-com-pelo-menos-32-caracteres
 TURSO_DATABASE_URL=https://<database>.turso.io
 TURSO_AUTH_TOKEN=<token-do-banco>
+SUPABASE_URL=https://<project>.supabase.co
+SUPABASE_SECRET_KEY=<secret-key-do-backend>
+SUPABASE_STORAGE_BUCKET=datasets
 DATAFLOW_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```
 
-O backend usa `python-dotenv` para carregar essas variáveis e o serviço de autenticação exige que `JWT_SECRET_KEY` tenha pelo menos 32 bytes.
+O backend usa `python-dotenv` para carregar essas variáveis e o serviço de autenticação exige que `JWT_SECRET_KEY` tenha pelo menos 32 bytes. Crie o bucket configurado como privado no Supabase e ajuste o limite de tamanho do bucket para pelo menos o valor de `DATAFLOW_MAX_DATASET_BYTES`. Use uma secret/service-role key somente no backend; uma publishable key não concede os privilégios necessários para gravar objetos.
 
 ## Executando a Aplicação
 
@@ -166,12 +170,12 @@ O projeto segue uma separação em camadas:
 - camada de domínio: modelos e regras de negócio em `packages/domain`;
 - camada de analytics: motores de processamento e renderização em `packages/analytics`;
 - camada de execução: converte as operações do domínio em `hyperway.Graph` e `Unit`, planeja estágios pelas conexões Hyperway e executa operações em `packages/execution`;
-- camada de armazenamento: integração com banco e repositórios em `packages/storage`;
+- camada de armazenamento: integração com Turso e Supabase Storage em `packages/storage`;
 - camada de infraestrutura: suporte de persistência e serviços de infraestrutura em `packages/infrastructure`;
 - camada de API: endpoints em `apps/api/dataflow_api`;
 - camada de interface: app em React em `apps/web/src`.
 
-A API expõe rotas de autenticação e análises, enquanto o frontend consome esses endpoints para criar, listar e abrir workflows de análise. As definições continuam trafegando como operações e arestas para manter compatibilidade com análises persistidas; `dataflow_execution` converte essa definição em unidades e conexões Hyperway antes da execução. O modelo principal inclui `Analysis`, `Dataset`, `Operation` e artefatos renderizados.
+A API expõe rotas de autenticação, análises e gerenciamento de datasets (`POST /datasets/upload`, `GET /datasets`, `GET /datasets/{id}`, `GET /datasets/{id}/download`, `DELETE /datasets/{id}` e `POST /datasets/preview`). Os arquivos ficam em um bucket privado do Supabase, separados pelo identificador do usuário autenticado. As definições de análise guardam uma referência estável ao arquivo; na execução o backend verifica a propriedade e carrega os dados do Storage. Definições antigas com caminhos locais continuam suportadas. `dataflow_execution` converte definições em unidades e conexões Hyperway antes da execução.
 
 ## Contribuição
 

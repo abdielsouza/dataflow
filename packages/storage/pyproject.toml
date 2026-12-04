@@ -5,8 +5,11 @@ description = "Storage tools for Dataflow."
 requires-python = ">=3.15"
 dependencies = [
     "dataflow-domain",
+    "fastexcel",
     "polars[rtcompat]>=1.33",
+    "python-dotenv",
     "turso_serverless",
+    "supabase",
 ]
 
 [tool.uv.sources]

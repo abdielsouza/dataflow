@@ -232,7 +232,7 @@ export default function WorkflowEditor({
     try {
       const uploaded = await api.uploadDataset(file);
       if (!uploaded.source) throw new Error("The API did not return a dataset source.");
-      setDatasetName(file.name.replace(/\.(csv|parquet)$/i, ""));
+      setDatasetName(file.name.replace(/\.(csv|xlsx|parquet)$/i, ""));
       setDatasetSource(uploaded.source);
       setDatasetPreview({ source: uploaded.source, data: uploaded });
       setNotice(`Dataset uploaded: ${uploaded.name} (${(uploaded.size_bytes ?? file.size).toLocaleString()} bytes).`);
@@ -770,7 +770,7 @@ export default function WorkflowEditor({
                   className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 disabled:opacity-60"
                 />
                 <p className="text-xs leading-5 text-slate-500">
-                  CSV or Parquet · maximum 20 MB. The file is stored by the Dataflow API.
+                  CSV, Excel, or Parquet · maximum 100 MiB by default. Files are stored in Supabase Storage.
                 </p>
                 {isUploadingDataset && <p className="text-xs text-indigo-600">Uploading and checking file…</p>}
                 {visibleDatasetPreview && (

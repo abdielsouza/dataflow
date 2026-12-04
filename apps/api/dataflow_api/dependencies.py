@@ -2,9 +2,14 @@
 from functools import lru_cache
 lazy import os
 
-from dataflow_domain import User, UserRepository
+from dataflow_domain import FileRepository, User, UserRepository
 from dataflow_execution import ExecutionEngine
-from dataflow_storage import TursoAnalysisRepository, TursoUserRepository
+from dataflow_storage import (
+    DatasetLoader,
+    SupabaseFileRepository,
+    TursoAnalysisRepository,
+    TursoUserRepository,
+)
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import InvalidTokenError
@@ -26,6 +31,11 @@ def get_analysis_repository():
     return TursoAnalysisRepository()
 
 
+@lru_cache
+def get_file_repository() -> FileRepository:
+    return SupabaseFileRepository()
+
+
 def get_password_handler():
     return _password_handler
 
@@ -37,11 +47,6 @@ def get_token_handler():
         return TokenHandler(secret_key=secret)
     else:
         raise RuntimeError("'JWT_SECRET_KEY' is not configured.")
-
-
-def get_execution_service() -> ExecutionService:
-    """Cria a instância de serviço de execução usada pelos endpoints."""
-    return ExecutionService(ExecutionEngine())
 
 
 def get_auth_service() -> AuthService:
@@ -90,3 +95,15 @@ def get_current_user(
         )
 
     return user
+
+
+def get_execution_service(
+    user: User = Depends(get_current_user),
+    file_repository: FileRepository = Depends(get_file_repository),
+) -> ExecutionService:
+    """Cria serviço de execução com acesso aos datasets do usuário autenticado."""
+    loader = DatasetLoader(
+        file_repository=file_repository,
+        owner=user,
+    )
+    return ExecutionService(ExecutionEngine(dataset_loader=loader))

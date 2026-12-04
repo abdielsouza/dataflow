@@ -5,6 +5,7 @@ from .artifact import Artifact, ArtifactType
 from .chart import ChartSpec, ChartType
 from .dataset import Dataset
 from .execution import Execution, ExecutionStatus
+from .file import DatasetFile, DatasetFileFormat
 from .graph import OperationEdge, OperationGraph, OperationNode
 from .operation import Operation
 from .operations import *
@@ -20,12 +21,16 @@ __all__ = [
     "ChartSpec",
     "ChartType",
     "Dataset",
+    "DatasetFile",
+    "DatasetFileFormat",
     "Execution",
     "ExecutionStatus",
+    "FileRepository",
     "Operation",
     "OperationEdge",
     "OperationGraph",
     "OperationNode",
     "Project",
     "User",
+    "UserRepository",
 ]
