@@ -19,7 +19,7 @@ _PAGE_SIZE = 1000
 class SupabaseFileRepository:
     """Stores each user's datasets under a private, owner-scoped object prefix."""
 
-    def __init__(self, client: Any | None = None, bucket_name: str | None = "Dataset Files") -> None:
+    def __init__(self, client: Any | None = None, bucket_name: str | None = None) -> None:
         self._client = client
         self._bucket_name = bucket_name
 

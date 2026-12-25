@@ -32,8 +32,13 @@ def get_analysis_repository():
 
 
 @lru_cache
-def get_file_repository() -> FileRepository:
-    return SupabaseFileRepository()
+def get_dataset_file_repository() -> FileRepository:
+    return SupabaseFileRepository(bucket_name="Dataset Files")
+
+
+@lru_cache
+def get_generated_artifacts_repository() -> FileRepository:
+    return SupabaseFileRepository(bucket_name="Generated Artifacts")
 
 
 def get_password_handler():
@@ -99,7 +104,7 @@ def get_current_user(
 
 def get_execution_service(
     user: User = Depends(get_current_user),
-    file_repository: FileRepository = Depends(get_file_repository),
+    file_repository: FileRepository = Depends(get_dataset_file_repository),
 ) -> ExecutionService:
     """Cria serviço de execução com acesso aos datasets do usuário autenticado."""
     loader = DatasetLoader(

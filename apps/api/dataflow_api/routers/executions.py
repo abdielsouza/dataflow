@@ -6,7 +6,7 @@ from fastapi import Depends, HTTPException
 from ..dependencies import (
     get_current_user,
     get_execution_service,
-    get_file_repository,
+    get_dataset_file_repository,
 )
 from ..schemas import ExecutionRequest, ExecutionResponse
 from ..services import ExecutionService
@@ -29,7 +29,7 @@ class ExecutionRouter(AbstractRouter):
         request: ExecutionRequest,
         service: ExecutionService = Depends(get_execution_service),
         user: User = Depends(get_current_user),
-        file_repository: FileRepository = Depends(get_file_repository),
+        file_repository: FileRepository = Depends(get_dataset_file_repository),
     ) -> ExecutionResponse:
         """Validate dataset ownership, then execute the requested analysis."""
         file_id = _supabase_file_id(request.analysis.dataset.source)

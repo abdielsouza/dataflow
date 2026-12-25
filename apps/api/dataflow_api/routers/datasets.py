@@ -12,7 +12,7 @@ from fastapi import Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 from starlette.responses import StreamingResponse
 
-from ..dependencies import get_current_user, get_file_repository
+from ..dependencies import get_current_user, get_dataset_file_repository
 from .base import AbstractRouter
 
 MAX_DATASET_BYTES = int(os.getenv("DATAFLOW_MAX_DATASET_BYTES", str(50 * 1024 * 1024)))
@@ -123,7 +123,7 @@ class DatasetRouter(AbstractRouter):
         self,
         request: Request,
         user: User = Depends(get_current_user),
-        repository: FileRepository = Depends(get_file_repository),
+        repository: FileRepository = Depends(get_dataset_file_repository),
     ) -> dict:
         filename = unquote(request.headers.get("x-filename", "").strip())
         safe_filename = PurePosixPath(filename.replace("\\", "/")).name
@@ -168,7 +168,7 @@ class DatasetRouter(AbstractRouter):
         self,
         request: DatasetPreviewRequest,
         user: User = Depends(get_current_user),
-        repository: FileRepository = Depends(get_file_repository),
+        repository: FileRepository = Depends(get_dataset_file_repository),
     ) -> dict:
         file_id = _supabase_file_id(request.source)
         if file_id is not None:
@@ -189,7 +189,7 @@ class DatasetRouter(AbstractRouter):
     def list_files(
         self,
         user: User = Depends(get_current_user),
-        repository: FileRepository = Depends(get_file_repository),
+        repository: FileRepository = Depends(get_dataset_file_repository),
     ) -> list[dict]:
         return [_file_response(file) for file in repository.list_files(user)]
 
@@ -197,7 +197,7 @@ class DatasetRouter(AbstractRouter):
         self,
         file_id: UUID,
         user: User = Depends(get_current_user),
-        repository: FileRepository = Depends(get_file_repository),
+        repository: FileRepository = Depends(get_dataset_file_repository),
     ) -> dict:
         file = repository.get_file_by_id(user, file_id)
         if file is None:
@@ -208,7 +208,7 @@ class DatasetRouter(AbstractRouter):
         self,
         file_id: UUID,
         user: User = Depends(get_current_user),
-        repository: FileRepository = Depends(get_file_repository),
+        repository: FileRepository = Depends(get_dataset_file_repository),
     ) -> Response:
         file = repository.get_file_by_id(user, file_id)
         if file is None:
@@ -232,7 +232,7 @@ class DatasetRouter(AbstractRouter):
         self,
         file_id: UUID,
         user: User = Depends(get_current_user),
-        repository: FileRepository = Depends(get_file_repository),
+        repository: FileRepository = Depends(get_dataset_file_repository),
     ) -> Response:
         if not repository.delete_file(user, file_id):
             raise HTTPException(status_code=404, detail="Dataset file not found.")
