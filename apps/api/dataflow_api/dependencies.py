@@ -1,6 +1,6 @@
 """Dependências compartilhadas da API de execução."""
 from functools import lru_cache
-lazy import os
+import os
 
 from dataflow_domain import FileRepository, User, UserRepository
 from dataflow_execution import ExecutionEngine
@@ -13,10 +13,10 @@ from dataflow_storage import (
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import InvalidTokenError
-lazy import dotenv
+from dotenv import load_dotenv
 
-from .security import *
-from .services import *
+from .security import PasswordHandler, TokenHandler
+from .services import AuthService, ExecutionService, UserService
 
 _password_handler = PasswordHandler()
 _bearer_scheme = HTTPBearer(auto_error=False)
@@ -41,7 +41,7 @@ def get_password_handler():
 
 
 def get_token_handler():
-    dotenv.load_dotenv()
+    load_dotenv()
 
     if secret := os.environ.get("JWT_SECRET_KEY"):
         return TokenHandler(secret_key=secret)

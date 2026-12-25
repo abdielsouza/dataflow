@@ -9,6 +9,7 @@ from dataflow_domain import (
     GroupByOperation,
     Operation,
     SortOperation,
+    ComparisonOperator,
 )
 
 
@@ -55,26 +56,26 @@ class PolarsEngine:
         column = pl.col(operation.column)
 
         match operation.operator:
-            case "==":
+            case ComparisonOperator.EQUAL:
                 expression = column == operation.value
 
-            case "!=":
+            case ComparisonOperator.NOT_EQUAL:
                 expression = column != operation.value
 
-            case ">=":
+            case ComparisonOperator.GREATER_OR_EQUAL:
                 expression = column >= operation.value
 
-            case "<=":
+            case ComparisonOperator.LESS_OR_EQUAL:
                 expression = column <= operation.value
 
-            case ">":
+            case ComparisonOperator.GREATER_THAN:
                 expression = column > operation.value
 
-            case "<":
+            case ComparisonOperator.LESS_THAN:
                 expression = column < operation.value
 
-            case op:
-                raise ValueError(f"Unsupported filter operator: {op}")
+            # case op:
+            #     raise ValueError(f"Unsupported filter operator: {op}")
 
         result = dataframe.filter(expression)
 

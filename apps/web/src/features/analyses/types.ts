@@ -1,3 +1,11 @@
+import type { 
+  ConcatOperatorParams,
+  CreateChartOperationParams, 
+  FilterOperationParams, 
+  GroupByOperationParams, 
+  SortOperationParams 
+} from "./operations/types";
+
 export type OperationType =
   | "filter"
   | "group_by"
@@ -5,7 +13,12 @@ export type OperationType =
   | "concat"
   | "create_chart";
 
-export type OperationParameters = Record<string, unknown>;
+export type OperationParameters =
+  | FilterOperationParams
+  | GroupByOperationParams
+  | SortOperationParams
+  | ConcatOperatorParams
+  | CreateChartOperationParams;
 
 export interface PipelineNodeData extends Record<string, unknown> {
   label: string;

@@ -29,6 +29,7 @@ import {
 import "@xyflow/react/dist/style.css";
 
 import type {
+  OperationParameters,
   OperationType,
   PipelineNodeData,
 } from "./types";
@@ -36,6 +37,7 @@ import { serializePipeline } from "./serializePipeline";
 import { useUpdateAnalysis } from "./analysisQueries";
 import { executeAnalysis } from "./executeAnalysis";
 import { ApiError, api, getAccessToken, type AnalysisDefinition, type DatasetPreview } from "../../lib/api";
+import NodeParameterInput, { NODE_PARAMETER_SCHEMAS } from "./NodeParameterInput";
 
 interface WorkflowEditorProps {
   analysisId: string;
@@ -49,7 +51,7 @@ interface OperationOption {
   label: string;
   description: string;
   icon: ComponentType<{ size?: number }>; 
-  parameters: Record<string, unknown>;
+  parameters: OperationParameters;
 }
 
 function FilterIcon({ size = 18 }: { size?: number }) {
@@ -278,7 +280,7 @@ export default function WorkflowEditor({
       data: {
         label: option.label,
         operationType: option.type,
-        parameters: structuredClone(option.parameters),
+        parameters: structuredClone<OperationParameters>(option.parameters),
       },
       style: {
         width: 190,
@@ -297,30 +299,26 @@ export default function WorkflowEditor({
     setExecutionResult(null);
   }
 
-  function updateSelectedParameters(rawValue: string) {
+  function updateSelectedParameter(paramKey: string, nextValue: string) {
     if (!selectedNode) return;
 
-    try {
-      const parameters = JSON.parse(rawValue) as Record<string, unknown>;
-
-      setNodes((currentNodes) =>
-        currentNodes.map((node) =>
-          node.id === selectedNode.id
-            ? {
-                ...node,
-                data: {
-                  ...node.data,
-                  parameters,
-                },
-              }
-            : node,
-        ),
-      );
-
-      setNotice("");
-    } catch {
-      setNotice("Invalid JSON. Fix the parameters before running.");
-    }
+    setNodes((currentNodes) =>
+      currentNodes.map((node) =>
+        node.id === selectedNode.id
+          ? {
+              ...node,
+              data: {
+                ...node.data,
+                parameters: {
+                  ...node.data.parameters,
+                  [paramKey]: nextValue,
+                } as OperationParameters,
+              },
+            }
+          : node,
+      ),
+    );
+    setNotice("");
   }
 
   function validatePipeline(): boolean {
@@ -823,10 +821,22 @@ export default function WorkflowEditor({
                     htmlFor="node-parameters"
                     className="block text-xs font-medium text-slate-600"
                   >
-                    Parameters (JSON)
+                    Parameters
                   </label>
 
-                  <textarea
+                  {
+                    Object.entries(selectedNode.data.parameters).map(([key, value]) => (
+                      <NodeParameterInput
+                      key={key}
+                      paramKey={key}
+                      value={value}
+                      schema={NODE_PARAMETER_SCHEMAS[key]}
+                      onChange={(next) => updateSelectedParameter(key, next)}
+                      />
+                    ))
+                  }
+
+                  {/* <textarea
                     id="node-parameters"
                     key={selectedNode.id}
                     defaultValue={JSON.stringify(
@@ -846,7 +856,7 @@ export default function WorkflowEditor({
                     Edit the JSON and move focus away from the field to apply
                     changes. Parameter names must match the backend operation
                     schema.
-                  </p>
+                  </p> */}
 
                   <button
                     type="button"

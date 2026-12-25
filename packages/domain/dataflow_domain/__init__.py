@@ -7,7 +7,7 @@ from .dataset import Dataset
 from .execution import Execution, ExecutionStatus
 from .file import DatasetFile, DatasetFileFormat
 from .graph import OperationEdge, OperationGraph, OperationNode
-from .operation import Operation
+from .operation import Operation, ComparisonOperator, LogicalOperator
 from .operations import *
 from .project import Project
 from .repositories import *

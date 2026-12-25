@@ -29,7 +29,7 @@ export function serializePipeline(
     .map((node) => ({
       id: node.id,
       type: node.data.operationType,
-      parameters: node.data.parameters,
+      parameters: { ...node.data.parameters },
     }));
 
   const operationIds = new Set(operations.map((operation) => operation.id));
